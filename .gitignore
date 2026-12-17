@@ -1,0 +1,12 @@
+@"
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3
+backups/
+*.sql
+*.dump
+"@ | Set-Content .gitignore -Encoding ascii
