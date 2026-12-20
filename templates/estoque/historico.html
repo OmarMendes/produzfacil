@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="h3">{{ ing.nome }}</h1>
+<p class="fs-5">Saldo: <strong>{{ saldo }}</strong></p>
+<div class="row g-2 mb-3">
+  <div class="col-6"><a class="btn btn-primary w-100" href="{% url 'estoque:compra' %}?ingrediente={{ ing.pk }}">+ Compra</a></div>
+  <div class="col-6"><a class="btn btn-outline-primary w-100" href="{% url 'estoque:contagem' %}?ingrediente={{ ing.pk }}">Contar</a></div>
+</div>
+<ul class="list-group">
+{% for x in movs %}
+  <li class="list-group-item">
+    <div class="d-flex justify-content-between"><span>{{ x.m.get_tipo_display }}</span><strong>{{ x.texto }}</strong></div>
+    <small class="text-muted">{{ x.m.criado_em|date:"d/m/Y H:i" }} · {{ x.m.criado_por.nome }}{% if x.m.observacao %} · {{ x.m.observacao }}{% endif %}</small>
+    {% if request.vinculo.eh_dono %}
+      {% if x.m.custo_unitario is not None %}<br><small class="text-muted">R$ {{ x.m.custo_unitario|floatformat:4 }} por {{ ing.unidade_base }}</small>
+      {% elif x.m.custo_pendente %}
+      <form method="post" action="{% url 'estoque:completar_custo' x.m.pk %}" class="d-flex gap-2 mt-2">{% csrf_token %}
+        <input class="form-control" name="valor_total" inputmode="decimal" placeholder="Valor pago (R$)" required>
+        <button class="btn btn-warning">Salvar</button></form>
+      {% endif %}
+    {% elif x.m.custo_pendente %}<br><span class="badge text-bg-secondary">valor a informar pelo dono</span>{% endif %}
+  </li>
+{% empty %}<li class="list-group-item text-muted">Sem movimentos.</li>
+{% endfor %}
+</ul>
+<a class="btn btn-link mt-2" href="{% url 'estoque:visao' %}">&larr; Estoque</a>
+{% endblock %}

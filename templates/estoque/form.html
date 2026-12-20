@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+{% include "_form.html" %}
+<a class="btn btn-link mt-2" href="{% url 'estoque:visao' %}">&larr; Estoque</a>
+{% endblock %}

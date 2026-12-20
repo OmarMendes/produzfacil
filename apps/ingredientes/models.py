@@ -12,10 +12,30 @@ class Ingrediente(EmpresaModel):
     nome = models.CharField(max_length=120)
     unidade_base = models.CharField(max_length=2, choices=Unidade.choices)
     estoque_minimo = models.DecimalField(max_digits=14, decimal_places=3, default=0)
+    # Custo médio móvel por unidade base. Nulo = ainda sem custo informado (D3, D10).
+    custo_medio = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True, editable=False)
+    # g por ml: permite converter peso <-> volume (BUSINESS_RULES §6).
+    densidade = models.DecimalField(max_digits=8, decimal_places=4, null=True, blank=True)
+    # Preparado (D8): aponta para o ingrediente cru e guarda o rendimento (0,6 = 60%). Sem estoque próprio.
+    origem = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="preparados"
+    )
+    rendimento_preparo = models.DecimalField(max_digits=5, decimal_places=4, null=True, blank=True)
 
     class Meta:
         ordering = ["nome"]
-        constraints = [models.UniqueConstraint(fields=["empresa", "nome"], name="ingrediente_nome_unico")]
+        constraints = [
+            models.UniqueConstraint(fields=["empresa", "nome"], name="ingrediente_nome_unico"),
+            models.CheckConstraint(
+                condition=models.Q(origem__isnull=True, rendimento_preparo__isnull=True)
+                | models.Q(origem__isnull=False, rendimento_preparo__gt=0, rendimento_preparo__lte=1),
+                name="ingrediente_preparado_coerente",
+            ),
+        ]
+
+    @property
+    def eh_preparado(self):
+        return self.origem_id is not None
 
     def __str__(self):
         return self.nome

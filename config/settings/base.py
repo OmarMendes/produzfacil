@@ -24,6 +24,8 @@ INSTALLED_APPS = [
     "apps.contas",
     "apps.empresas",
     "apps.ingredientes",
+    "apps.estoque",
+    "apps.receitas",
 ]
 
 MIDDLEWARE = [

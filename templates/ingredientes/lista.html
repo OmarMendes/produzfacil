@@ -2,19 +2,22 @@
 {% block conteudo %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h3 m-0">Ingredientes</h1>
-  <a class="btn btn-primary" href="{% url 'ingredientes:criar' %}">+ Novo</a>
+  {% if request.vinculo.eh_dono %}<a class="btn btn-primary" href="{% url 'ingredientes:criar' %}">+ Novo</a>{% endif %}
 </div>
 <ul class="list-group">
 {% for i in ingredientes %}
-  <li class="list-group-item d-flex justify-content-between align-items-center">
-    <span><strong>{{ i.nome }}</strong><br><small class="text-muted">{{ i.get_unidade_base_display }} · mínimo {{ i.estoque_minimo|floatformat:"-3" }}</small></span>
+  <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+    <span><strong>{{ i.nome }}</strong>
+      {% if i.eh_preparado %}<span class="badge text-bg-info">preparado de {{ i.origem.nome }}</span>{% endif %}
+      <br><small class="text-muted">{{ i.get_unidade_base_display }} · mínimo {{ i.estoque_minimo|floatformat:"-3" }}</small></span>
+    {% if request.vinculo.eh_dono %}
     <span class="d-flex gap-1">
       <a class="btn btn-sm btn-outline-secondary" href="{% url 'ingredientes:editar' i.pk %}">Editar</a>
       <form method="post" action="{% url 'ingredientes:excluir' i.pk %}" onsubmit="return confirm('Excluir {{ i.nome|escapejs }}?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Excluir</button></form>
     </span>
+    {% endif %}
   </li>
 {% empty %}<li class="list-group-item text-muted">Nenhum ingrediente ainda.</li>
 {% endfor %}
 </ul>
-<a class="btn btn-link mt-3" href="{% url 'painel' %}">&larr; Painel</a>
 {% endblock %}

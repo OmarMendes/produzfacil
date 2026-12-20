@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-start">
+  <div><h1 class="h3 m-0">{{ r.nome }}</h1>
+    <small class="text-muted">{% if r.tipo == 'sub' %}Sub-receita{% else %}Produto{% endif %} · versão {{ v.numero }}</small></div>
+  {% if request.vinculo.eh_dono %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'receitas:editar' r.pk %}">Editar</a>{% endif %}
+</div>
+<p class="mt-2 mb-1">Um lote rende <strong>{{ v.rendimento|floatformat:"-3" }} {{ r.get_unidade_display }}</strong>, com perda de {{ perda_pct }}%.</p>
+{% if custo %}
+<div class="alert {% if custo.completo %}alert-success{% else %}alert-warning{% endif %} py-2">
+  Custo do lote: <strong>R$ {{ custo.lote|floatformat:2 }}</strong>
+  {% if custo.por_unidade is not None %} · por unidade: <strong>R$ {{ custo.por_unidade|floatformat:2 }}</strong>{% endif %}
+  {% if not custo.completo %}<br><small>Faltam custos de alguns ingredientes (informe o valor das compras).</small>{% endif %}
+</div>
+{% endif %}
+
+<h2 class="h5 mt-3">Ingredientes</h2>
+<ul class="list-group mb-3">
+{% for i in itens %}
+  <li class="list-group-item d-flex justify-content-between align-items-center">
+    <span>{{ i.nome }}{% if i.sub_receita_id %} <span class="badge text-bg-secondary">sub-receita</span>{% endif %}</span>
+    <span class="d-flex align-items-center gap-2"><strong>{{ i.texto }}</strong>
+    {% if request.vinculo.eh_dono %}<form method="post" action="{% url 'receitas:remover_item' r.pk i.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Remover">&times;</button></form>{% endif %}</span>
+  </li>
+{% empty %}<li class="list-group-item text-muted">Ainda sem ingredientes.</li>
+{% endfor %}
+</ul>
+
+{% if form %}
+<div class="card card-body mb-3">
+  <h3 class="h6">Adicionar ingrediente</h3>
+  <form method="post" action="{% url 'receitas:adicionar_item' r.pk %}">{% csrf_token %}
+    <div class="mb-2">{{ form.item }}</div>
+    <div class="row g-2 mb-2"><div class="col-7">{{ form.quantidade }}</div><div class="col-5">{{ form.unidade }}</div></div>
+    <button class="btn btn-primary btn-lg w-100">Adicionar</button>
+  </form>
+  <script>document.querySelectorAll('form[action$="/itens/"] input').forEach(i=>{if(i.type!=='hidden')i.classList.add('form-control','form-control-lg')});
+  document.querySelectorAll('form[action$="/itens/"] select').forEach(i=>i.classList.add('form-select','form-select-lg'));
+  document.querySelector('form[action$="/itens/"] [name=quantidade]').setAttribute('inputmode','decimal');</script>
+</div>
+{% endif %}
+
+{% if basicos %}
+<h2 class="h5">Ingredientes básicos por lote</h2>
+<p class="small text-muted mb-1">Sub-receitas abertas e preparados convertidos em cru.</p>
+<ul class="list-group mb-3">{% for b in basicos %}<li class="list-group-item d-flex justify-content-between"><span>{{ b.nome }}</span><strong>{{ b.texto }}</strong></li>{% endfor %}</ul>
+{% endif %}
+
+<h2 class="h5">Versões</h2>
+<p class="small">{% for x in versoes %}<span class="badge {% if x.pk == v.pk %}text-bg-primary{% else %}text-bg-light border{% endif %}">v{{ x.numero }} · {{ x.criada_em|date:"d/m/Y" }}</span> {% endfor %}</p>
+{% if request.vinculo.eh_dono %}
+<div class="d-flex gap-2 flex-wrap">
+  <form method="post" action="{% url 'receitas:nova_versao' r.pk %}">{% csrf_token %}<button class="btn btn-outline-primary">Criar nova versão</button></form>
+  <form method="post" action="{% url 'receitas:excluir' r.pk %}" onsubmit="return confirm('Excluir {{ r.nome|escapejs }} e todas as versões?')">{% csrf_token %}<button class="btn btn-outline-danger">Excluir receita</button></form>
+</div>
+{% endif %}
+<a class="btn btn-link mt-3" href="{% url 'receitas:lista' %}">&larr; Receitas</a>
+{% endblock %}

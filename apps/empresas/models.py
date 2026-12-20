@@ -27,6 +27,10 @@ class UsuarioEmpresa(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["usuario", "empresa"], name="vinculo_unico")]
 
+    @property
+    def eh_dono(self):
+        return self.perfil == self.Perfil.DONO
+
 
 class EmpresaManager(models.Manager):
     """Filtro central por empresa: nunca repetido à mão nas telas.

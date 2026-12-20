@@ -21,7 +21,7 @@
 | Produção | | OrdemProducao, ConsumoProducao, ProdutoAcabado, CustoAdicional | Encomenda, ItemEncomenda |
 | Cobrança | PlanoAssinatura, Assinatura, EventoPagamento | | |
 
-Decisões: V1 não tem `LoteEstoque` nem `ReservaEstoque` (D2, D3). Não há entidade `Produto`: o produto final é uma `Receita` com preço e margem (D14). Lista de compras e simulações são calculadas na hora, não salvas (D14). Os apps `custos` e `relatorios` só são criados quando tiverem modelo ou tela.
+Decisões: UnidadeMedida e ConversaoUnidade não são tabelas (D18). V1 não tem `LoteEstoque` nem `ReservaEstoque` (D2, D3). Não há entidade `Produto`: o produto final é uma `Receita` com preço e margem (D14). Lista de compras e simulações são calculadas na hora, não salvas (D14). Os apps `custos` e `relatorios` só são criados quando tiverem modelo ou tela.
 
 ## 3. Campos propostos
 
