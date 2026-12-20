@@ -5,4 +5,6 @@ requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+DJANGO_SETTINGS_MODULE = "config.settings.teste"
+addopts = "-p no:cacheprovider"
 testpaths = ["tests"]

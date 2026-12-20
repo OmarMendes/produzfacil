@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="h3">Painel</h1>
+<p class="text-muted">Fábrica: <strong>{{ request.empresa.nome }}</strong> · Perfil: {{ request.vinculo.get_perfil_display }}</p>
+<div class="d-grid gap-2">
+  <a class="btn btn-primary btn-lg" href="{% url 'ingredientes:lista' %}">Ingredientes</a>
+</div>
+<p class="small text-muted mt-4">Fase 1: login, empresas e isolamento. Receitas, estoque e simulador virão nas próximas fases.</p>
+{% endblock %}

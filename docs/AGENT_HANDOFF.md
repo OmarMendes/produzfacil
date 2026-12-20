@@ -7,12 +7,12 @@
 | Item | Valor |
 |---|---|
 | Última atualização | 2026-12-20 |
-| Fase do roadmap | Motor de cálculo (`motor/`) implementado e testado (21 testes passando); sem Django ainda. Fase 1 (fundação) não iniciada |
+| Fase do roadmap | Motor de cálculo + **Fase 1 (fundação) implementada**: Django 5.2, PostgreSQL 17 no Docker, login/cadastro, empresas, RLS e testes de isolamento (50 testes passando). Próxima: fase 2 (receitas e estoque) |
 | Branch | `main` |
 | Commit-base conhecido | `afa477d` (Inicio do projeto ProduzFacil) |
-| Trabalho não commitado | Nenhum ao fim da sessão de 2026-12-20 |
-| Código existente | `motor/` (calculo, receitas, unidades, multiproduto, erros) e `tests/motor/test_aceitacao.py`; `pyproject.toml` mínimo. Sem `apps/` nem `config/`. Ambiente local: Python 3.12.7 (alvo do projeto: 3.13) |
-| Próximo passo recomendado | Fase 0 (entrevistas) e, em paralelo, Fase 1 (Django, Docker, contas/empresas, RLS e teste T5). Motor: ligar a custo médio/preparado só quando houver modelos |
+| Trabalho não commitado | Fase 1 inteira (aguardando o responsável pedir o commit) |
+| Código existente | `motor/`; `config/settings/{base,desenvolvimento,producao,teste}`; `apps/contas` (Usuario por e-mail), `apps/empresas` (Empresa, UsuarioEmpresa, middleware, contexto, RLS), `apps/ingredientes` (1ª tabela de negócio, CRUD); `docker-compose.yml`, `docker/postgres/init/`; `tests/motor`, `tests/isolamento`. Ambiente local: Python 3.12.7 (alvo: 3.13) |
+| Próximo passo recomendado | Fase 0 (entrevistas) em paralelo à Fase 2: receitas com sub-receitas e versões, unidades/conversões, movimentos de estoque, ligando o `motor/` aos modelos |
 | Pendências abertas | D13 (preços/limites) e D15 (gateway) são hipóteses; D16 (datas do Django) não verificada |
 
 ## 2. Arquivos críticos e nível de proteção
@@ -62,6 +62,8 @@ Formato: `AAAA-MM-DD | agente/sessão | o que mudou | arquivos | motivo/ID de de
 
 | Data | Agente | Mudança | Arquivos | Motivo | Verificação |
 |---|---|---|---|---|---|
+| 2026-12-20 | Claude (Sonnet 5.5) | Cookies de CSRF e sessão com nome próprio (`produzfacil_csrf`, `produzfacil_sessao`) | `config/settings/base.py` | 403 de CSRF no cadastro: cookies do localhost são compartilhados entre portas | `pytest`: 50 passed; responsável confirmou o cadastro funcionando após limpar cookies |
+| 2026-12-20 | Claude (Sonnet 5.5) | Fase 1: projeto Django, Docker Compose (PostgreSQL 17, papéis owner/app), login e cadastro, Empresa/UsuarioEmpresa, middleware por transação, RLS (ingredientes forçado; empresas/vínculos ligado), função `criar_empresa()`, app Ingredientes, README, `.env.example`, testes de isolamento | `config/`, `apps/`, `templates/`, `tests/isolamento/`, `docker*`, `README.md`, `.env.example`, `requirements.txt` | Pedido do responsável (D9, D10) | `pytest`: 50 passed; `manage.py check` sem problemas; fumaça com `runserver` + curl (cadastro, painel, ingredientes) |
 | 2026-12-20 | Claude (Sonnet 5.5) | Motor de cálculo em Python puro (Decimal) com testes escritos antes do código; `.gitignore`; `pyproject.toml`; docs commitados (resolve P-01) | `motor/*`, `tests/motor/test_aceitacao.py`, `pyproject.toml`, `.gitignore` | Pedido do responsável (BUSINESS_RULES §2–§12) | `python -m pytest`: 21 passed (T1–T4, T6–T14 + extras). T5 fica para a fase 1 |
 | 2026-12-20 | Claude (Sonnet 5.5) | Criado o `AGENT_HANDOFF.md` e a referência a ele no `CLAUDE.md` | `docs/AGENT_HANDOFF.md`, `CLAUDE.md` | Proteger o projeto na troca de agentes | Leitura dos arquivos |
 | 2026-12-20 | Claude (Sonnet 5.5) | Resolvidas as dúvidas/contradições D1–D17; reescritos `BUSINESS_RULES.md` e `DATABASE.md`; ajustes em PRD, ARCHITECTURE, ROADMAP; criado `CLAUDE.md` | `CLAUDE.md`, `docs/*.md` | Segunda rodada do pedido do responsável | Cálculo descartável conferiu T1–T4, T6–T11, T14 (T5, T12, T13 dependem de código) |
@@ -72,7 +74,10 @@ Formato: `AAAA-MM-DD | agente/sessão | o que mudou | arquivos | motivo/ID de de
 | ID | Item | Responsável | Status |
 |---|---|---|---|
 | P-01 | Docs sem commit | Omar | Resolvido em 2026-12-20 (commitados) |
-| P-02 | T5 (isolamento entre empresas) só pode ser verificado com Django + RLS; T12 e T13 já cobertos no motor | Fase 1 | Aberto (só T5) |
+| P-02 | T5 (isolamento entre empresas) | Fase 1 | Resolvido: `tests/isolamento` (acesso a ingrediente de outra empresa → 404; RLS recusa leitura/escrita cruzada) |
+| P-04 | Perfil funcionário ainda sem restrições de tela (D10) e sem convite de usuários; só o fluxo "dono" existe | Fase 2/6 | Aberto |
+| P-05 | Admin do Django não instalado de propósito (RLS); `createsuperuser` não é usado | — | Decisão |
+| P-06 | `empresas_usuarioempresa` tem RLS ligado mas não forçado (a função `criar_empresa` roda como dono) | — | Decisão registrada no teste de guarda |
 | P-03 | D13 (preços/limites/fundador), D15 (gateway), D16 (datas Django) pendentes de validação | Omar / fase 0 | Aberto |
 
 ## 8. Protocolo de saída (ao terminar a sessão)

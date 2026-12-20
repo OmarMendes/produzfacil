@@ -32,7 +32,8 @@ Python 3.13, Django 5.2 LTS, Templates + HTMX, Bootstrap 5, PostgreSQL, pytest +
 6. Funcionário nunca recebe custo, preço, margem ou valores (nem em fragmentos HTMX).
 7. Webhook de pagamento: validar assinatura e processar uma única vez (id do evento único).
 8. Respeitar o escopo da versão: **nada da V1.1 antes do piloto**; PDV, fiscal, delivery e IA ficam fora.
-9. Mudou uma regra? Atualize o doc e registre em `DECISIONS.md` no mesmo commit.
+9. Tabela de negócio nova: herdar de `EmpresaModel` e aplicar `politica_empresa()` na migração. Empresa só se cria por `criar_empresa()`.
+10. Mudou uma regra? Atualize o doc e registre em `DECISIONS.md` no mesmo commit.
 
 ## Convenções
 
@@ -43,7 +44,7 @@ Python 3.13, Django 5.2 LTS, Templates + HTMX, Bootstrap 5, PostgreSQL, pytest +
 
 ## Comandos
 
-Ainda não há código. Quando existirem, documente aqui: subir ambiente (Docker Compose), rodar testes (`pytest`), migrar e deploy.
+Ver `README.md`. Resumo (PowerShell): `docker compose up -d`; `.venv\Scripts\Activate.ps1`; **migrar sempre com** `python manage.py migrate --database=owner` (o usuário `default` não é dono das tabelas); `python manage.py runserver`; testes: `pytest` (exige o PostgreSQL do Docker no ar).
 
 ## Trabalho com o Claude
 

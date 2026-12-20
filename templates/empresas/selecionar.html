@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="h3 mb-3">Escolha a fábrica</h1>
+{% if not request.vinculos %}<div class="alert alert-warning">Sua conta não está vinculada a nenhuma fábrica.</div>{% endif %}
+<div class="d-grid gap-2">
+{% for v in request.vinculos %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="empresa" value="{{ v.empresa_id }}">
+    <button class="btn btn-outline-primary btn-lg w-100">{{ v.empresa.nome }} <small>({{ v.get_perfil_display }})</small></button></form>
+{% endfor %}
+</div>
+{% endblock %}

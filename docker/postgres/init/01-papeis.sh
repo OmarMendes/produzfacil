@@ -1,0 +1,18 @@
+#!/bin/bash
+# Roda uma única vez, na primeira criação do volume.
+# Cria: dono das tabelas, usuário da aplicação (sem superusuário, sem BYPASSRLS),
+# banco principal e banco de testes.
+set -euo pipefail
+
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<SQL
+CREATE ROLE "$DB_OWNER_USER" LOGIN PASSWORD '$DB_OWNER_PASSWORD' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+CREATE ROLE "$DB_APP_USER"   LOGIN PASSWORD '$DB_APP_PASSWORD'   NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+
+CREATE DATABASE "$DB_NAME"        OWNER "$DB_OWNER_USER";
+CREATE DATABASE "${DB_NAME}_test" OWNER "$DB_OWNER_USER";
+
+REVOKE ALL ON DATABASE "$DB_NAME"        FROM PUBLIC;
+REVOKE ALL ON DATABASE "${DB_NAME}_test" FROM PUBLIC;
+GRANT CONNECT ON DATABASE "$DB_NAME"        TO "$DB_APP_USER";
+GRANT CONNECT ON DATABASE "${DB_NAME}_test" TO "$DB_APP_USER";
+SQL
