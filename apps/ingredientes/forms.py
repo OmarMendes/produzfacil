@@ -3,6 +3,7 @@ from decimal import Decimal
 from django import forms
 
 from .models import Ingrediente
+from .unidades import ESCOLHAS_UNIDADE, para_base
 
 
 class IngredienteForm(forms.ModelForm):
@@ -83,3 +84,23 @@ class IngredienteForm(forms.ModelForm):
         if commit:
             obj.save()
         return obj
+
+
+class EmbalagemForm(forms.Form):
+    nome = forms.CharField(max_length=80, label="Nome da embalagem", help_text="Ex.: Saco 5 kg")
+    tamanho = forms.DecimalField(min_value=Decimal("0.001"), decimal_places=3, max_digits=14, label="Quanto vem nela")
+    unidade = forms.ChoiceField(choices=ESCOLHAS_UNIDADE, label="Unidade")
+    preco = forms.DecimalField(min_value=0, decimal_places=2, max_digits=10, required=False, label="Preço (R$, opcional)")
+
+    def __init__(self, *args, ingrediente, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.ingrediente = ingrediente
+
+    def clean(self):
+        d = super().clean()
+        if d.get("tamanho") and d.get("unidade"):
+            try:
+                d["tamanho_base"] = para_base(self.ingrediente, d["tamanho"], d["unidade"])
+            except forms.ValidationError as e:
+                self.add_error("unidade", e)
+        return d

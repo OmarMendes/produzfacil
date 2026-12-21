@@ -39,3 +39,16 @@ class Ingrediente(EmpresaModel):
 
     def __str__(self):
         return self.nome
+
+
+class EmbalagemCompra(EmpresaModel):
+    """Como o ingrediente é vendido (ex.: saco de 5 kg). A primeira cadastrada é a usada na lista de compras (D20)."""
+
+    ingrediente = models.ForeignKey(Ingrediente, on_delete=models.CASCADE, related_name="embalagens")
+    nome = models.CharField(max_length=80)
+    tamanho = models.DecimalField(max_digits=14, decimal_places=3)  # na unidade base do ingrediente
+    preco = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [models.CheckConstraint(condition=models.Q(tamanho__gt=0), name="embalagem_tamanho_positivo")]

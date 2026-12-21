@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1 class="h3">Embalagens de {{ ing.nome }}</h1>
+<p class="text-muted small">Como você compra este ingrediente. A lista de compras arredonda para embalagens inteiras e usa a primeira da lista.</p>
+<ul class="list-group mb-3">
+{% for x in itens %}
+  <li class="list-group-item d-flex justify-content-between align-items-center">
+    <span><strong>{{ x.e.nome }}</strong> · {{ x.texto }}{% if x.e.preco is not None %} · R$ {{ x.e.preco|floatformat:2 }}{% endif %}</span>
+    <form method="post" action="{% url 'ingredientes:remover_embalagem' ing.pk x.e.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Remover">&times;</button></form>
+  </li>
+{% empty %}<li class="list-group-item text-muted">Nenhuma embalagem. A lista de compras usará a quantidade exata.</li>
+{% endfor %}
+</ul>
+{% include "_form.html" with botao="Adicionar embalagem" %}
+<a class="btn btn-link mt-2" href="{% url 'ingredientes:lista' %}">&larr; Ingredientes</a>
+{% endblock %}

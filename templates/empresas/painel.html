@@ -3,9 +3,11 @@
 <h1 class="h3">Painel</h1>
 <p class="text-muted">Fábrica: <strong>{{ request.empresa.nome }}</strong> · Perfil: {{ request.vinculo.get_perfil_display }}</p>
 <div class="d-grid gap-2">
+  <a class="btn btn-primary btn-lg" href="{% url 'simulador:simulador' %}">Simulador</a>
+  <a class="btn btn-primary btn-lg" href="{% url 'compras:lista' %}">Lista de compras</a>
   <a class="btn btn-primary btn-lg" href="{% url 'estoque:visao' %}">Estoque</a>
   <a class="btn btn-primary btn-lg" href="{% url 'receitas:lista' %}">Receitas</a>
   <a class="btn btn-outline-primary btn-lg" href="{% url 'ingredientes:lista' %}">Ingredientes</a>
 </div>
-<p class="small text-muted mt-4">Simulador e lista de compras virão na próxima fase.</p>
+<p class="small text-muted mt-4">Ordem de produção e rotina da fábrica virão depois do piloto.</p>
 {% endblock %}

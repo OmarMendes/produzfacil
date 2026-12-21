@@ -1,0 +1,32 @@
+{% load l10n %}
+<h2 class="h5 mt-2">Quanto dá para produzir com o estoque</h2>
+<div class="list-group mb-3">
+{% for c in capacidades %}
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <span><strong>{{ c.receita.nome }}</strong><br>
+      <small class="text-muted">{% if c.limitante %}limitado por <b>{{ c.limitante }}</b> · {% endif %}{{ c.lotes }} lote{{ c.lotes|pluralize }}{% if not opcoes.sem_perda and c.perda_pct %} · sem perda seriam {{ c.unidades_sem_perda }}{% endif %}</small></span>
+    <span class="fs-3 fw-bold">{{ c.unidades }}</span>
+  </div>
+{% empty %}<div class="list-group-item text-muted">Sem produtos.</div>
+{% endfor %}
+</div>
+
+{% with s=simulacao %}
+{% if s %}
+<h2 class="h5">Para a meta que você digitou</h2>
+<ul class="list-group mb-3">
+{% for i in s.itens %}<li class="list-group-item d-flex justify-content-between"><span>{{ i.receita.nome }}: {{ i.meta }} un</span><strong>{{ i.lotes }} lote{{ i.lotes|pluralize }}</strong></li>{% endfor %}
+</ul>
+{% if s.tudo_ok %}
+  <div class="alert alert-success">Tem insumo para produzir tudo.</div>
+{% else %}
+  <div class="alert alert-danger mb-2"><strong>Faltam insumos:</strong>
+    <ul class="mb-0">{% for f in s.faltas %}<li>{{ f.ing.nome }}: {{ f.texto }}</li>{% endfor %}</ul></div>
+  <h3 class="h6">O que fazer?</h3>
+  {% include "simulador/_plano.html" with plano=s.planos.prioridade titulo="Por prioridade" ajuda="Atende na ordem que você deu, até onde o estoque permitir." %}
+  {% include "simulador/_plano.html" with plano=s.planos.proporcional titulo="Proporcional" ajuda="Reduz todos pelo mesmo fator, em lotes inteiros. Pode sobrar insumo." mostrar_fator=True %}
+  {% include "simulador/_plano.html" with plano=s.planos.sobras titulo="Proporcional aproveitando as sobras" ajuda="Depois de reduzir, completa lotes na ordem de prioridade enquanto couber." %}
+{% endif %}
+<a class="btn btn-outline-primary btn-lg w-100 mb-3" href="{% url 'compras:lista' %}?{{ querystring }}">Gerar lista de compras</a>
+{% endif %}
+{% endwith %}

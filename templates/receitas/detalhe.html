@@ -14,6 +14,14 @@
 </div>
 {% endif %}
 
+{% if preco %}
+<div class="card card-body py-2 mb-2">
+  {% if preco.sugerido is not None %}Preço sugerido (margem de {{ margem_pct }}%): <strong class="fs-5">R$ {{ preco.sugerido|floatformat:2 }}</strong>
+  {% else %}<span class="text-muted">Informe a margem desejada em "Editar" para ver o preço sugerido.</span>{% endif %}
+  {% if preco.margem_real is not None %}<br><small>Preço atual R$ {{ r.preco_venda|floatformat:2 }}: lucro de R$ {{ preco.lucro|floatformat:2 }} por unidade ({{ margem_real_pct }}% de margem).</small>{% endif %}
+</div>
+{% endif %}
+
 <h2 class="h5 mt-3">Ingredientes</h2>
 <ul class="list-group mb-3">
 {% for i in itens %}

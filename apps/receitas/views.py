@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,6 +11,10 @@ from apps.ingredientes.unidades import exibir
 from . import servicos
 from .forms import ItemForm, ReceitaForm
 from .models import ItemReceita, Receita
+
+
+def _fracao(percentual):
+    return None if percentual is None else percentual / 100
 
 
 def _receita(pk):
@@ -31,7 +37,8 @@ def criar(request):
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         r = servicos.criar_receita(
-            d["nome"], d["tipo"], d["unidade"], d["rendimento"], d["perda_percentual"] / 100, d.get("peso_unitario")
+            d["nome"], d["tipo"], d["unidade"], d["rendimento"], d["perda_percentual"] / 100, d.get("peso_unitario"),
+            margem=_fracao(d.get("margem_percentual")), preco_venda=d.get("preco_venda"),
         )
         messages.success(request, "Receita criada. Agora adicione os ingredientes.")
         return redirect("receitas:detalhe", pk=r.pk)
@@ -53,12 +60,17 @@ def detalhe(request, pk):
         ({"nome": nomes[k].nome, "texto": exibir(q, nomes[k].unidade_base)} for k, q in consumo.items()),
         key=lambda x: x["nome"],
     )
+    custo = servicos.custo(r) if request.vinculo.eh_dono and itens else None
     contexto = {
         "r": r, "v": v, "itens": itens, "basicos": basicos, "versoes": r.versoes.all(),
         "form": ItemForm(receita=r) if request.vinculo.eh_dono else None,
-        "custo": servicos.custo(r) if request.vinculo.eh_dono and itens else None,
+        "custo": custo,
+        "preco": servicos.preco(r, custo["por_unidade"]) if custo and r.tipo == "produto" else None,
         "perda_pct": (v.perda * 100).normalize(),
+        "margem_pct": None if r.margem_desejada is None else (r.margem_desejada * 100).normalize(),
     }
+    if contexto["preco"] and contexto["preco"]["margem_real"] is not None:
+        contexto["margem_real_pct"] = (contexto["preco"]["margem_real"] * 100).quantize(Decimal("0.1"))
     return render(request, "receitas/detalhe.html", contexto)
 
 
@@ -94,11 +106,15 @@ def remover_item(request, pk, item_pk):
 def editar(request, pk):
     r = _receita(pk)
     v = r.versao_atual
-    inicial = {"nome": r.nome, "rendimento": v.rendimento, "perda_percentual": v.perda * 100, "peso_unitario": r.peso_unitario}
+    inicial = {
+        "nome": r.nome, "rendimento": v.rendimento, "perda_percentual": v.perda * 100, "peso_unitario": r.peso_unitario,
+        "margem_percentual": None if r.margem_desejada is None else r.margem_desejada * 100, "preco_venda": r.preco_venda,
+    }
     form = ReceitaForm(request.POST or None, initial=inicial, receita=r)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         r.nome, r.peso_unitario = d["nome"], d.get("peso_unitario")
+        r.margem_desejada, r.preco_venda = _fracao(d.get("margem_percentual")), d.get("preco_venda")
         r.save()
         v.rendimento, v.perda = d["rendimento"], d["perda_percentual"] / 100
         v.save()

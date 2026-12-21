@@ -12,6 +12,7 @@
       <br><small class="text-muted">{{ i.get_unidade_base_display }} · mínimo {{ i.estoque_minimo|floatformat:"-3" }}</small></span>
     {% if request.vinculo.eh_dono %}
     <span class="d-flex gap-1">
+      {% if not i.eh_preparado %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'ingredientes:embalagens' i.pk %}">Embalagens</a>{% endif %}
       <a class="btn btn-sm btn-outline-secondary" href="{% url 'ingredientes:editar' i.pk %}">Editar</a>
       <form method="post" action="{% url 'ingredientes:excluir' i.pk %}" onsubmit="return confirm('Excluir {{ i.nome|escapejs }}?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Excluir</button></form>
     </span>

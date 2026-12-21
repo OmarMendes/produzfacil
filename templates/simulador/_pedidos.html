@@ -1,0 +1,14 @@
+{# Campos compartilhados pelo simulador e pela lista de compras #}
+<div class="list-group mb-3">
+{% for l in linhas %}
+  <div class="list-group-item">
+    <div class="fw-semibold mb-1">{{ l.r.nome }}</div>
+    <div class="row g-2 align-items-center">
+      <div class="col-8"><div class="input-group"><input class="form-control form-control-lg" type="number" min="0" step="1" inputmode="numeric" name="q_{{ l.r.pk }}" value="{{ l.q }}" placeholder="quanto produzir?" aria-label="Quantidade de {{ l.r.nome }}"><span class="input-group-text">un</span></div></div>
+      <div class="col-4"><input class="form-control form-control-lg" type="number" min="1" step="1" inputmode="numeric" name="p_{{ l.r.pk }}" value="{{ l.p }}" placeholder="ordem" aria-label="Prioridade de {{ l.r.nome }}" title="Prioridade (1 = primeiro)"></div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+<div class="form-check"><input class="form-check-input" type="checkbox" name="sem_perda" id="sem_perda" value="1" {% if opcoes.sem_perda %}checked{% endif %}><label class="form-check-label" for="sem_perda">Simular sem perda</label></div>
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="sem_minimo" id="sem_minimo" value="1" {% if opcoes.sem_minimo %}checked{% endif %}><label class="form-check-label" for="sem_minimo">Não repor o estoque mínimo na compra</label></div>

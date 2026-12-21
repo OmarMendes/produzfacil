@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.db import transaction
 
 from apps.ingredientes.models import Ingrediente
-from motor import Item, Receita as ReceitaMotor, cru_necessario, custo_unitario, expandir, unidades_boas
+from motor import Item, Receita as ReceitaMotor, cru_necessario, custo_unitario, expandir, preco_sugerido, unidades_boas
 
 from .models import ItemReceita, Receita, VersaoReceita
 
@@ -78,8 +78,10 @@ def custo(receita: Receita) -> dict:
 
 
 @transaction.atomic
-def criar_receita(nome, tipo, unidade, rendimento, perda, peso_unitario=None) -> Receita:
-    r = Receita.objects.create(nome=nome, tipo=tipo, unidade=unidade, peso_unitario=peso_unitario)
+def criar_receita(nome, tipo, unidade, rendimento, perda, peso_unitario=None, margem=None, preco_venda=None) -> Receita:
+    r = Receita.objects.create(
+        nome=nome, tipo=tipo, unidade=unidade, peso_unitario=peso_unitario, margem_desejada=margem, preco_venda=preco_venda
+    )
     v = VersaoReceita.objects.create(receita=r, numero=1, rendimento=rendimento, perda=perda)
     r.versao_atual = v
     r.save(update_fields=["versao_atual"])
@@ -103,3 +105,15 @@ def nova_versao(receita: Receita) -> VersaoReceita:
     receita.versao_atual = nova
     receita.save(update_fields=["versao_atual"])
     return nova
+
+
+def preco(receita: Receita, custo_por_unidade) -> dict:
+    """Preço sugerido pela margem desejada e a margem real do preço atual (D12). Valores None se faltar dado."""
+    sugerido = None
+    if custo_por_unidade is not None and receita.margem_desejada is not None:
+        sugerido = preco_sugerido(custo_por_unidade, receita.margem_desejada)
+    real = lucro = None
+    if custo_por_unidade is not None and receita.preco_venda:
+        lucro = receita.preco_venda - custo_por_unidade
+        real = lucro / receita.preco_venda
+    return {"sugerido": sugerido, "margem_real": real, "lucro": lucro}

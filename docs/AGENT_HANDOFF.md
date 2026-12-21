@@ -7,12 +7,12 @@
 | Item | Valor |
 |---|---|
 | Última atualização | 2026-12-20 |
-| Fase do roadmap | Motor + Fase 1 + **Fase 2 (receitas e estoque) implementada**: ingredientes (preparados, densidade), estoque (compra, contagem, custo médio móvel, movimentos imutáveis), receitas com sub-receitas e versões, perfis dono/funcionário (86 testes passando). **Fora da fase 2 (pendente):** importação de ingredientes por planilha, modelos prontos (coxinha, quibe, pastel, risole), embalagem de compra e fornecedor. Próxima: fase 3 (simulador e compras) |
+| Fase do roadmap | Motor + Fases 1, 2 e **3 (simulador, lista de compras, custo e preço sugerido) implementadas**; 114 testes passando. Embalagem de compra feita; **ainda pendentes** (P-07): importação de ingredientes por planilha, modelos prontos, fornecedor. Próxima: fase 4 (piloto) — antes, decidir P-07 |
 | Branch | `main` |
 | Commit-base conhecido | `afa477d` (Inicio do projeto ProduzFacil) |
-| Trabalho não commitado | Nenhum ao fim da sessão (fase 2 commitada; push só quando o responsável pedir) |
-| Código existente | `motor/`; `config/`; `apps/contas`, `apps/empresas` (+ `dono_required`, função SQL `adicionar_vinculo`), `apps/ingredientes`, `apps/estoque`, `apps/receitas`; `templates/`; `tests/motor`, `tests/isolamento`, `tests/fase2`. Python local 3.12.7 (alvo 3.13) |
-| Próximo passo recomendado | Fase 3: simulador (motor + modelos), lista de compras com embalagens e texto para WhatsApp, custo e preço sugerido; antes, decidir se importação por planilha e modelos prontos entram na 3 ou numa 2b |
+| Trabalho não commitado | Nenhum ao fim da sessão (fase 3 commitada; push só quando o responsável pedir) |
+| Código existente | `motor/`; `config/`; `apps/contas`, `empresas`, `ingredientes` (+EmbalagemCompra), `estoque`, `receitas` (+margem/preço), `simulador` (serviço, tela HTMX, `exemplo.py`, comando `carregar_exemplo`), `compras`; `templates/`; `tests/motor`, `isolamento`, `fase2`, `fase3`; `docs/ROTEIRO_TESTE_FASE3.md`. Python local 3.12.7 (alvo 3.13) |
+| Próximo passo recomendado | Responsável executar o roteiro `docs/ROTEIRO_TESTE_FASE3.md`; resolver P-07 e P-08; só então fase 4 (piloto) |
 | Pendências abertas | D13 (preços/limites) e D15 (gateway) são hipóteses; D16 (datas do Django) não verificada |
 
 ## 2. Arquivos críticos e nível de proteção
@@ -62,6 +62,7 @@ Formato: `AAAA-MM-DD | agente/sessão | o que mudou | arquivos | motivo/ID de de
 
 | Data | Agente | Mudança | Arquivos | Motivo | Verificação |
 |---|---|---|---|---|---|
+| 2026-12-21 | Claude (Sonnet 5.5) | Fase 3: simulador (capacidade, meta, faltas, saídas por prioridade/proporcional/sobras, HTMX), lista de compras com embalagens, custo estimado e texto/link de WhatsApp, margem e preço sugerido nas receitas, EmbalagemCompra (RLS), exemplo carregável da coxinha do documento, roteiro de teste. Decisões D20, D21 | `apps/simulador`, `apps/compras`, `apps/ingredientes`, `apps/receitas`, `templates/`, `tests/fase3`, `docs/` | Pedido do responsável (prompt 5) | `pytest`: 114 passed (86 anteriores + 28 novos), incluindo os testes de aceitação do documento (300, 285, faltas, 6 lotes, acesso negado) |
 | 2026-12-20 | Claude (Sonnet 5.5) | Fase 2: unidades/densidade, ingredientes preparados (D8), estoque com movimentos imutáveis por trigger e custo médio móvel, receitas com sub-receitas/versões/custo ligadas ao `motor/`, perfis dono/funcionário (D10), migrações com RLS, telas mobile-first. Decisões D18, D19. Bug achado e corrigido: exclusão de receita deixava `versao_atual` nula quando recusada | `apps/estoque`, `apps/receitas`, `apps/ingredientes`, `apps/empresas`, `templates/`, `tests/fase2`, `docs/` | Pedido do responsável (prompt 4) | `pytest`: 86 passed (21 motor + 29 isolamento + 36 fase 2) |
 | 2026-12-20 | Claude (Sonnet 5.5) | Cookies de CSRF e sessão com nome próprio (`produzfacil_csrf`, `produzfacil_sessao`) | `config/settings/base.py` | 403 de CSRF no cadastro: cookies do localhost são compartilhados entre portas | `pytest`: 50 passed; responsável confirmou o cadastro funcionando após limpar cookies |
 | 2026-12-20 | Claude (Sonnet 5.5) | Fase 1: projeto Django, Docker Compose (PostgreSQL 17, papéis owner/app), login e cadastro, Empresa/UsuarioEmpresa, middleware por transação, RLS (ingredientes forçado; empresas/vínculos ligado), função `criar_empresa()`, app Ingredientes, README, `.env.example`, testes de isolamento | `config/`, `apps/`, `templates/`, `tests/isolamento/`, `docker*`, `README.md`, `.env.example`, `requirements.txt` | Pedido do responsável (D9, D10) | `pytest`: 50 passed; `manage.py check` sem problemas; fumaça com `runserver` + curl (cadastro, painel, ingredientes) |
@@ -77,7 +78,8 @@ Formato: `AAAA-MM-DD | agente/sessão | o que mudou | arquivos | motivo/ID de de
 | P-01 | Docs sem commit | Omar | Resolvido em 2026-12-20 (commitados) |
 | P-02 | T5 (isolamento entre empresas) | Fase 1 | Resolvido: `tests/isolamento` (acesso a ingrediente de outra empresa → 404; RLS recusa leitura/escrita cruzada) |
 | P-04 | Restrições de tela do funcionário implementadas (D19). Falta a **tela** de convite de usuários (a função SQL `adicionar_vinculo` já existe) | Fase 6 | Parcial |
-| P-07 | Importação por planilha, modelos prontos, embalagem de compra e fornecedor não foram feitos | Fase 3 | Aberto |
+| P-07 | Importação por planilha, modelos prontos e fornecedor não foram feitos (embalagem de compra foi, na fase 3) | Antes do piloto | Aberto |
+| P-08 | HTMX carregado de CDN (unpkg); servir localmente antes de produção | Fase 6 | Aberto |
 | P-05 | Admin do Django não instalado de propósito (RLS); `createsuperuser` não é usado | — | Decisão |
 | P-06 | `empresas_usuarioempresa` tem RLS ligado mas não forçado (a função `criar_empresa` roda como dono) | — | Decisão registrada no teste de guarda |
 | P-03 | D13 (preços/limites/fundador), D15 (gateway), D16 (datas Django) pendentes de validação | Omar / fase 0 | Aberto |

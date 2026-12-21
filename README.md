@@ -2,7 +2,7 @@
 
 Planejador de produção para pequenos fabricantes de salgados. Documentação em [`docs/`](docs/); regras para agentes em [`CLAUDE.md`](CLAUDE.md).
 
-**Estado:** motor de cálculo (`motor/`) + fase 1 (login, empresas, isolamento por empresa com Row-Level Security).
+**Estado:** motor de cálculo, login e empresas com isolamento (RLS), ingredientes, estoque, receitas, simulador, lista de compras e preço sugerido.
 
 ## Requisitos (Windows)
 
@@ -25,6 +25,16 @@ Abra **http://127.0.0.1:8000/** no navegador.
 
 > Se o PowerShell bloquear o `Activate.ps1`: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 > Nas próximas vezes só são necessários: `docker compose up -d`, `.venv\Scripts\Activate.ps1` e `python manage.py runserver`.
+
+## Dados de exemplo (coxinha do documento)
+
+Depois de se cadastrar pelo site:
+
+```powershell
+python manage.py carregar_exemplo seu@email.com
+```
+
+Roteiro de teste: [`docs/ROTEIRO_TESTE_FASE3.md`](docs/ROTEIRO_TESTE_FASE3.md).
 
 ## Testes
 

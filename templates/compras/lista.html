@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Compras · ProduzFácil{% endblock %}
+{% block conteudo %}
+<h1 class="h3">Lista de compras</h1>
+<p class="text-muted small">Digite o que quer produzir. A lista mostra só o que falta (considerando o estoque), em embalagens inteiras.</p>
+{% if sem_receitas %}
+<div class="alert alert-info">Cadastre uma receita de produto com ingredientes primeiro. <a href="{% url 'receitas:lista' %}">Ir para Receitas</a></div>
+{% else %}
+<form method="get">
+  {% include "simulador/_pedidos.html" %}
+  <button class="btn btn-primary btn-lg w-100 mb-3">Calcular compras</button>
+</form>
+{% if tem_pedido %}
+  {% if compras.linhas %}
+  <ul class="list-group mb-3">
+    {% for l in compras.linhas %}
+    <li class="list-group-item d-flex justify-content-between align-items-start">
+      <span><strong>{{ l.ing.nome }}</strong>{% if l.detalhe %}<br><small class="text-muted">{{ l.detalhe }}</small>{% endif %}</span>
+      <span class="text-end"><span class="fs-5">{{ l.texto }}</span>{% if ver_valores and l.custo is not None %}<br><small>R$ {{ l.custo|floatformat:2 }}</small>{% endif %}</span>
+    </li>
+    {% endfor %}
+    {% if ver_valores %}<li class="list-group-item d-flex justify-content-between bg-light"><strong>Total estimado</strong><strong>R$ {{ compras.total|floatformat:2 }}{% if not compras.completo %} <small class="text-muted">(parcial: faltam preços)</small>{% endif %}</strong></li>{% endif %}
+  </ul>
+  <div class="d-grid gap-2 mb-3">
+    <a class="btn btn-success btn-lg" href="{{ link }}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <textarea class="form-control" rows="{{ compras.linhas|length|add:3 }}" readonly onclick="this.select()" aria-label="Texto da lista">{{ texto }}</textarea>
+  </div>
+  {% else %}<div class="alert alert-success">Nada a comprar: o estoque cobre o que você digitou.</div>{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

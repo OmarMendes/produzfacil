@@ -1,0 +1,5 @@
+<div class="card mb-2"><div class="card-body py-2">
+  <div class="fw-semibold">{{ titulo }}{% if mostrar_fator %} <span class="badge text-bg-secondary">fator {{ plano.fator|floatformat:"-3" }}</span>{% endif %}</div>
+  <div class="small text-muted mb-1">{{ ajuda }}</div>
+  {% for l in plano.linhas %}<div class="d-flex justify-content-between"><span>{{ l.receita.nome }}</span><span><strong>{{ l.lotes }}</strong> de {{ l.lotes_desejados }} lotes · {{ l.unidades }} un</span></div>{% endfor %}
+</div></div>

@@ -19,6 +19,11 @@ class ReceitaForm(forms.Form):
         help_text="Ex.: de 100 salgados, 5 não saem bons → 5.",
     )
     peso_unitario = forms.DecimalField(min_value=0, decimal_places=2, required=False, label="Peso de cada unidade (g)")
+    margem_percentual = forms.DecimalField(
+        min_value=0, max_value=Decimal("99.99"), decimal_places=2, required=False, label="Margem desejada (%)",
+        help_text="Sobre o preço de venda: custo R$ 3 e margem 40% → preço R$ 5.",
+    )
+    preco_venda = forms.DecimalField(min_value=0, decimal_places=2, required=False, label="Preço de venda atual (R$, opcional)")
 
     def __init__(self, *args, receita=None, **kwargs):
         super().__init__(*args, **kwargs)

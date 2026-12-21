@@ -19,6 +19,8 @@ class Receita(EmpresaModel):
     tipo = models.CharField(max_length=10, choices=Tipo.choices, default=Tipo.PRODUTO)
     unidade = models.CharField(max_length=2, choices=Unidade.choices, default=Unidade.UNIDADE)
     peso_unitario = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)  # g, produto
+    margem_desejada = models.DecimalField(max_digits=5, decimal_places=4, null=True, blank=True)  # fração, sobre o preço (D12)
+    preco_venda = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     versao_atual = models.ForeignKey(
         "VersaoReceita", null=True, blank=True, on_delete=models.SET_NULL, related_name="+", editable=False
     )
