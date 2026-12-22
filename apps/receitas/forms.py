@@ -3,7 +3,7 @@ from decimal import Decimal
 from django import forms
 
 from apps.ingredientes.models import Ingrediente
-from apps.ingredientes.unidades import ESCOLHAS_UNIDADE, para_base, para_unidade
+from apps.ingredientes.unidades import ESCOLHAS_UNIDADE, arredondar, para_base, para_unidade
 
 from . import servicos
 from .models import Receita
@@ -75,13 +75,13 @@ class ItemForm(forms.Form):
         if chave in self._ingredientes:
             ing = self._ingredientes[chave]
             try:
-                d["ingrediente"], d["quantidade_final"] = ing, para_base(ing, q, un)
+                d["ingrediente"], d["quantidade_final"] = ing, arredondar(para_base(ing, q, un))
             except forms.ValidationError as e:
                 self.add_error("unidade", e)
         elif chave in self._subs:
             sub = self._subs[chave]
             try:
-                d["sub"], d["quantidade_final"] = sub, para_unidade(q, un, sub.unidade)
+                d["sub"], d["quantidade_final"] = sub, arredondar(para_unidade(q, un, sub.unidade))
             except forms.ValidationError:
                 self.add_error("unidade", f"Use uma unidade compatível com {sub.get_unidade_display()}.")
                 return d

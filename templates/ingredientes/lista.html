@@ -9,7 +9,7 @@
   <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
     <span><strong>{{ i.nome }}</strong>
       {% if i.eh_preparado %}<span class="badge text-bg-info">preparado de {{ i.origem.nome }}</span>{% endif %}
-      <br><small class="text-muted">{{ i.get_unidade_base_display }} · mínimo {{ i.estoque_minimo|floatformat:"-3" }}</small></span>
+      <br><small class="text-muted">{{ i.get_unidade_base_display }} · mínimo {{ i.minimo_texto }}</small></span>
     {% if request.vinculo.eh_dono %}
     <span class="d-flex gap-1">
       {% if not i.eh_preparado %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'ingredientes:embalagens' i.pk %}">Embalagens</a>{% endif %}

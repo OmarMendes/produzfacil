@@ -34,6 +34,12 @@ class Ingrediente(EmpresaModel):
         ]
 
     @property
+    def minimo_texto(self):
+        from .unidades import exibir
+
+        return exibir(self.estoque_minimo, self.unidade_base)
+
+    @property
     def eh_preparado(self):
         return self.origem_id is not None
 

@@ -7,7 +7,7 @@
 | Item | Valor |
 |---|---|
 | Última atualização | 2026-12-20 |
-| Fase do roadmap | Motor + Fases 1, 2 e **3 (simulador, lista de compras, custo e preço sugerido) implementadas**; 114 testes passando. Embalagem de compra feita; **ainda pendentes** (P-07): importação de ingredientes por planilha, modelos prontos, fornecedor. Próxima: fase 4 (piloto) — antes, decidir P-07 |
+| Fase do roadmap | Motor + Fases 1, 2 e **3 (simulador, lista de compras, custo e preço sugerido) implementadas**; 130 testes passando. Embalagem de compra feita; **ainda pendentes** (P-07): importação de ingredientes por planilha, modelos prontos, fornecedor. Próxima: fase 4 (piloto) — antes, decidir P-07 |
 | Branch | `main` |
 | Commit-base conhecido | `afa477d` (Inicio do projeto ProduzFacil) |
 | Trabalho não commitado | Nenhum ao fim da sessão (fase 3 commitada; push só quando o responsável pedir) |
@@ -62,6 +62,7 @@ Formato: `AAAA-MM-DD | agente/sessão | o que mudou | arquivos | motivo/ID de de
 
 | Data | Agente | Mudança | Arquivos | Motivo | Verificação |
 |---|---|---|---|---|---|
+| 2026-12-22 | Claude (Sonnet 5.5) | Compra/contagem por embalagem; estoque mínimo com seletor de unidade (gravado na base); unidade base travada quando há uso; arredondamento a 3 casas na origem. Bug achado e corrigido: mínimo convertido (1 kg ÷ densidade 1,4) estourava as casas decimais. Decisão D22 | `apps/ingredientes`, `apps/estoque`, `apps/receitas/forms.py`, `templates/`, `tests/fase3/test_lacunas_unidades.py` | Lacunas apontadas na pergunta do responsável sobre ingrediente x estoque | `pytest`: 130 passed (114 + 16 novos) |
 | 2026-12-21 | Claude (Sonnet 5.5) | Fase 3: simulador (capacidade, meta, faltas, saídas por prioridade/proporcional/sobras, HTMX), lista de compras com embalagens, custo estimado e texto/link de WhatsApp, margem e preço sugerido nas receitas, EmbalagemCompra (RLS), exemplo carregável da coxinha do documento, roteiro de teste. Decisões D20, D21 | `apps/simulador`, `apps/compras`, `apps/ingredientes`, `apps/receitas`, `templates/`, `tests/fase3`, `docs/` | Pedido do responsável (prompt 5) | `pytest`: 114 passed (86 anteriores + 28 novos), incluindo os testes de aceitação do documento (300, 285, faltas, 6 lotes, acesso negado) |
 | 2026-12-20 | Claude (Sonnet 5.5) | Fase 2: unidades/densidade, ingredientes preparados (D8), estoque com movimentos imutáveis por trigger e custo médio móvel, receitas com sub-receitas/versões/custo ligadas ao `motor/`, perfis dono/funcionário (D10), migrações com RLS, telas mobile-first. Decisões D18, D19. Bug achado e corrigido: exclusão de receita deixava `versao_atual` nula quando recusada | `apps/estoque`, `apps/receitas`, `apps/ingredientes`, `apps/empresas`, `templates/`, `tests/fase2`, `docs/` | Pedido do responsável (prompt 4) | `pytest`: 86 passed (21 motor + 29 isolamento + 36 fase 2) |
 | 2026-12-20 | Claude (Sonnet 5.5) | Cookies de CSRF e sessão com nome próprio (`produzfacil_csrf`, `produzfacil_sessao`) | `config/settings/base.py` | 403 de CSRF no cadastro: cookies do localhost são compartilhados entre portas | `pytest`: 50 passed; responsável confirmou o cadastro funcionando após limpar cookies |

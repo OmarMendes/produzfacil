@@ -1,5 +1,5 @@
 """Unidades e conversões no Django: usa o motor (Python puro) e a densidade do ingrediente."""
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django import forms
 
@@ -10,6 +10,11 @@ ROTULOS = {
     "l": "L (litro)", "un": "un (unidade)", "dz": "dz (dúzia)",
 }
 ESCOLHAS_UNIDADE = list(ROTULOS.items())
+
+
+def arredondar(q: Decimal) -> Decimal:
+    """3 casas, como as colunas do banco: o que se calcula é o que fica gravado."""
+    return q.quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
 
 
 def para_unidade(quantidade: Decimal, sigla: str, unidade_destino: str, densidade=None) -> Decimal:

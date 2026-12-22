@@ -1,12 +1,15 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django import forms
 
 from .models import Ingrediente
-from .unidades import ESCOLHAS_UNIDADE, para_base
+from .unidades import ESCOLHAS_UNIDADE, arredondar, para_base, para_unidade
 
 
 class IngredienteForm(forms.ModelForm):
+    unidade_minimo = forms.ChoiceField(
+        choices=[("", "Mesma unidade base")] + ESCOLHAS_UNIDADE, required=False, label="Unidade do mínimo",
+    )
     rendimento_percentual = forms.DecimalField(
         label="Rendimento do preparo (%)", required=False, min_value=Decimal("0.01"), max_value=100,
         decimal_places=2, help_text="Ex.: 1 kg de frango cru rende 600 g desfiado → 60.",
@@ -18,7 +21,7 @@ class IngredienteForm(forms.ModelForm):
         labels = {
             "origem": "É preparado a partir de (ingrediente cru)",
             "densidade": "Densidade (g por ml)",
-            "estoque_minimo": "Estoque mínimo (na unidade base)",
+            "estoque_minimo": "Estoque mínimo",
         }
         help_texts = {
             "densidade": "Opcional. Só preencha se for usar peso e volume juntos (ex.: leite ≈ 1,03).",
@@ -34,6 +37,19 @@ class IngredienteForm(forms.ModelForm):
         self.fields["origem"].required = False
         if self.instance.pk and self.instance.rendimento_preparo:
             self.initial["rendimento_percentual"] = (self.instance.rendimento_preparo * 100).normalize()
+        # A unidade base é a língua em que estoque, receitas e embalagens foram gravados:
+        # depois que existe qualquer um deles, ela não pode mais mudar.
+        self.unidade_travada = bool(self.instance.pk) and self._em_uso()
+        if self.unidade_travada:
+            self.fields["unidade_base"].disabled = True
+            self.fields["unidade_base"].help_text = (
+                "Travada: este ingrediente já tem estoque, receita, embalagem ou preparado ligado a ele."
+            )
+        if self.instance.pk:
+            q, un = _mostrar_minimo(self.instance.estoque_minimo, self.instance.unidade_base)
+            self.initial["estoque_minimo"], self.initial["unidade_minimo"] = q, un
+        else:
+            self.initial.setdefault("unidade_minimo", "")
 
     def clean_nome(self):
         nome = self.cleaned_data["nome"].strip()
@@ -58,6 +74,7 @@ class IngredienteForm(forms.ModelForm):
 
     def clean(self):
         dados = super().clean()
+        self._converter_minimo(dados)
         origem, pct = dados.get("origem"), dados.get("rendimento_percentual")
         if origem and not pct:
             self.add_error("rendimento_percentual", "Informe quanto o preparo rende.")
@@ -71,6 +88,29 @@ class IngredienteForm(forms.ModelForm):
                     "Este ingrediente já tem movimentos de estoque; não pode virar preparado (D8)."
                 )
         return dados
+
+    def _converter_minimo(self, dados):
+        """O mínimo é digitado numa unidade qualquer e gravado na unidade base."""
+        valor, sigla, base = dados.get("estoque_minimo"), dados.get("unidade_minimo"), dados.get("unidade_base")
+        if valor is None or not base or not sigla or sigla == base:
+            return
+        try:
+            convertido = para_unidade(valor, sigla, base, dados.get("densidade"))
+            dados["estoque_minimo"] = convertido.quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+        except forms.ValidationError as e:
+            self.add_error("unidade_minimo", e)
+
+    def _em_uso(self):
+        from apps.estoque.models import MovimentoEstoque
+        from apps.receitas.models import ItemReceita
+
+        i = self.instance
+        return (
+            MovimentoEstoque.objects.filter(ingrediente=i).exists()
+            or ItemReceita.objects.filter(ingrediente=i).exists()
+            or i.embalagens.exists()
+            or Ingrediente.objects.filter(origem=i).exists()
+        )
 
     def _tem_estoque(self):
         from apps.estoque.models import MovimentoEstoque
@@ -100,7 +140,16 @@ class EmbalagemForm(forms.Form):
         d = super().clean()
         if d.get("tamanho") and d.get("unidade"):
             try:
-                d["tamanho_base"] = para_base(self.ingrediente, d["tamanho"], d["unidade"])
+                d["tamanho_base"] = arredondar(para_base(self.ingrediente, d["tamanho"], d["unidade"]))
             except forms.ValidationError as e:
                 self.add_error("unidade", e)
         return d
+
+
+def _mostrar_minimo(valor, base):
+    """Mínimo gravado na base -> (número, unidade) mais legível para editar: 2000 g vira 2 kg."""
+    if base == "g" and valor >= 1000:
+        return (valor / 1000).normalize(), "kg"
+    if base == "ml" and valor >= 1000:
+        return (valor / 1000).normalize(), "l"
+    return valor.normalize(), base
