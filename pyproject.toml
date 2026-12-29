@@ -7,4 +7,5 @@ requires-python = ">=3.12"
 pythonpath = ["."]
 DJANGO_SETTINGS_MODULE = "config.settings.teste"
 addopts = "-p no:cacheprovider"
+filterwarnings = ["ignore:No directory at:UserWarning"]  # WhiteNoise: staticfiles só existe na imagem
 testpaths = ["tests"]

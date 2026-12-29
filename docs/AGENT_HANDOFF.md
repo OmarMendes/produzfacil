@@ -10,9 +10,9 @@
 | Fase do roadmap | Motor + Fases 1, 2 e **3 (simulador, lista de compras, custo e preço sugerido) implementadas**; 130 testes passando. Embalagem de compra feita; **ainda pendentes** (P-07): importação de ingredientes por planilha, modelos prontos, fornecedor. Próxima: fase 4 (piloto) — antes, decidir P-07 |
 | Branch | `main` |
 | Commit-base conhecido | `afa477d` (Inicio do projeto ProduzFacil) |
-| Trabalho não commitado | Nenhum ao fim da sessão (fase 3 commitada; push só quando o responsável pedir) |
+| Trabalho não commitado | Nenhum ao fim da sessão de 2026-12-29 (deploy preparado, commitado e enviado) |
 | Código existente | `motor/`; `config/`; `apps/contas`, `empresas`, `ingredientes` (+EmbalagemCompra), `estoque`, `receitas` (+margem/preço), `simulador` (serviço, tela HTMX, `exemplo.py`, comando `carregar_exemplo`), `compras`; `templates/`; `tests/motor`, `isolamento`, `fase2`, `fase3`; `docs/ROTEIRO_TESTE_FASE3.md`. Python local 3.12.7 (alvo 3.13) |
-| Próximo passo recomendado | Responsável executar o roteiro `docs/ROTEIRO_TESTE_FASE3.md`; resolver P-07 e P-08; só então fase 4 (piloto) |
+| Próximo passo recomendado | Responsável executa `docs/DEPLOY_EASYPANEL.md` (DNS, Postgres, app, migração, backup); depois P-09 (fechar cadastro) antes de convidar clientes; P-07 antes do piloto |
 | Pendências abertas | D13 (preços/limites) e D15 (gateway) são hipóteses; D16 (datas do Django) não verificada |
 
 ## 2. Arquivos críticos e nível de proteção
@@ -62,6 +62,7 @@ Formato: `AAAA-MM-DD | agente/sessão | o que mudou | arquivos | motivo/ID de de
 
 | Data | Agente | Mudança | Arquivos | Motivo | Verificação |
 |---|---|---|---|---|---|
+| 2026-12-29 | Claude (Sonnet 5.5) | Preparação do deploy no Easypanel: Dockerfile (py3.13, gunicorn, WhiteNoise), settings de produção (proxy HTTPS, cookies seguros, HSTS curto, logs em stdout), rota `/saude/`, Bootstrap/HTMX locais (P-08 resolvida), `requirements.txt` de produção + `requirements-dev.txt`, `deploy/` (papéis SQL, backup para Google Drive, teste de restauração, modelo de variáveis), `docs/DEPLOY_EASYPANEL.md`. Decisão D23 | `Dockerfile`, `.dockerignore`, `config/`, `static/`, `templates/base.html`, `deploy/`, `docs/`, `requirements*.txt`, `pyproject.toml` | Pedido do responsável (VPS com Easypanel, domínio produzfacil.omsn8n.com.br, backup no Google Drive) | `pytest` 130 passed no Windows/3.12 **e** no Python 3.13.18 (contêiner); imagem construída (com rodas locais por falha de certificado neste PC); contêiner testado atrás de proxy simulado (saúde, HTTPS, CSRF, cookies, estáticos com hash, ~97 MB); backup+restauração de teste contra Postgres local. **Não verificado:** Easypanel, rclone/Google Drive, certificado do domínio |
 | 2026-12-22 | Claude (Sonnet 5.5) | Compra/contagem por embalagem; estoque mínimo com seletor de unidade (gravado na base); unidade base travada quando há uso; arredondamento a 3 casas na origem. Bug achado e corrigido: mínimo convertido (1 kg ÷ densidade 1,4) estourava as casas decimais. Decisão D22 | `apps/ingredientes`, `apps/estoque`, `apps/receitas/forms.py`, `templates/`, `tests/fase3/test_lacunas_unidades.py` | Lacunas apontadas na pergunta do responsável sobre ingrediente x estoque | `pytest`: 130 passed (114 + 16 novos) |
 | 2026-12-21 | Claude (Sonnet 5.5) | Fase 3: simulador (capacidade, meta, faltas, saídas por prioridade/proporcional/sobras, HTMX), lista de compras com embalagens, custo estimado e texto/link de WhatsApp, margem e preço sugerido nas receitas, EmbalagemCompra (RLS), exemplo carregável da coxinha do documento, roteiro de teste. Decisões D20, D21 | `apps/simulador`, `apps/compras`, `apps/ingredientes`, `apps/receitas`, `templates/`, `tests/fase3`, `docs/` | Pedido do responsável (prompt 5) | `pytest`: 114 passed (86 anteriores + 28 novos), incluindo os testes de aceitação do documento (300, 285, faltas, 6 lotes, acesso negado) |
 | 2026-12-20 | Claude (Sonnet 5.5) | Fase 2: unidades/densidade, ingredientes preparados (D8), estoque com movimentos imutáveis por trigger e custo médio móvel, receitas com sub-receitas/versões/custo ligadas ao `motor/`, perfis dono/funcionário (D10), migrações com RLS, telas mobile-first. Decisões D18, D19. Bug achado e corrigido: exclusão de receita deixava `versao_atual` nula quando recusada | `apps/estoque`, `apps/receitas`, `apps/ingredientes`, `apps/empresas`, `templates/`, `tests/fase2`, `docs/` | Pedido do responsável (prompt 4) | `pytest`: 86 passed (21 motor + 29 isolamento + 36 fase 2) |
@@ -80,7 +81,8 @@ Formato: `AAAA-MM-DD | agente/sessão | o que mudou | arquivos | motivo/ID de de
 | P-02 | T5 (isolamento entre empresas) | Fase 1 | Resolvido: `tests/isolamento` (acesso a ingrediente de outra empresa → 404; RLS recusa leitura/escrita cruzada) |
 | P-04 | Restrições de tela do funcionário implementadas (D19). Falta a **tela** de convite de usuários (a função SQL `adicionar_vinculo` já existe) | Fase 6 | Parcial |
 | P-07 | Importação por planilha, modelos prontos e fornecedor não foram feitos (embalagem de compra foi, na fase 3) | Antes do piloto | Aberto |
-| P-08 | HTMX carregado de CDN (unpkg); servir localmente antes de produção | Fase 6 | Aberto |
+| P-08 | HTMX/Bootstrap por CDN | — | Resolvido (arquivos locais em `static/`) |
+| P-09 | Cadastro aberto na internet (qualquer um cria uma fábrica) e sem limite de tentativas de login; fechar cadastro por variável + comando para criar contas antes do piloto | Antes de convidar clientes | Aberto |
 | P-05 | Admin do Django não instalado de propósito (RLS); `createsuperuser` não é usado | — | Decisão |
 | P-06 | `empresas_usuarioempresa` tem RLS ligado mas não forçado (a função `criar_empresa` roda como dono) | — | Decisão registrada no teste de guarda |
 | P-03 | D13 (preços/limites/fundador), D15 (gateway), D16 (datas Django) pendentes de validação | Omar / fase 0 | Aberto |

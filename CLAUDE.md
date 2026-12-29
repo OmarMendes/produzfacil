@@ -20,7 +20,7 @@ Leia antes de mexer em código. Em conflito, vale a ordem: `docs/DECISIONS.md` >
 
 ## Stack
 
-Python 3.13, Django 5.2 LTS, Templates + HTMX, Bootstrap 5, PostgreSQL, pytest + pytest-django, Docker Compose (Caddy, Django, PostgreSQL). Celery/Redis só quando necessário. Mobile-first.
+Python 3.13, Django 5.2 LTS, Templates + HTMX, Bootstrap 5, PostgreSQL, pytest + pytest-django, Docker Compose em desenvolvimento; em produção, Easypanel (Traefik) com serviços app (Dockerfile) e PostgreSQL — ver `docs/DEPLOY_EASYPANEL.md`. Celery/Redis só quando necessário. Mobile-first.
 
 ## Regras inegociáveis
 

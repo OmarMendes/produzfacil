@@ -1,8 +1,10 @@
 from django.urls import include, path
 
 from apps.empresas.views import painel
+from config.views import saude
 
 urlpatterns = [
+    path("saude/", saude, name="saude"),
     path("", painel, name="painel"),
     path("contas/", include("apps.contas.urls")),
     path("empresas/", include("apps.empresas.urls")),

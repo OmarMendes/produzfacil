@@ -16,7 +16,7 @@ copy .env.example .env
 docker compose up -d
 py -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python manage.py migrate --database=owner
 python manage.py runserver
 ```

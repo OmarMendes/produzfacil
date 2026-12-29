@@ -16,7 +16,7 @@ Monólito modular em Django — mais simples de desenvolver, hospedar e manter q
 | Banco | PostgreSQL |
 | Tarefas | Celery + Redis, **só quando necessário** |
 | API futura | Django REST Framework (v2) |
-| Deploy | Docker Compose na VPS, Caddy para HTTPS |
+| Deploy | Easypanel na VPS (Traefik faz o HTTPS); serviços `app` (Dockerfile) e `db` (PostgreSQL 17). Docker Compose só em desenvolvimento |
 | PDF | WeasyPrint |
 | Testes | pytest, pytest-django |
 | Pagamentos | Gateway brasileiro, com Pix e Pix Automático |
@@ -94,7 +94,7 @@ Empresa ativa (D9):
 ## 7. Operação na VPS
 
 - Conferir memória, disco e sistema antes do primeiro deploy.
-- Contêineres: Caddy (HTTPS), aplicação Django, PostgreSQL — **banco não exposto à internet**. Redis/Celery só se necessário.
+- Serviços no Easypanel: aplicação Django (gunicorn + WhiteNoise) e PostgreSQL — **banco não exposto à internet**; HTTPS pelo Traefik do painel. Redis/Celery só se necessário. Passo a passo em `docs/DEPLOY_EASYPANEL.md` (D23).
 - Backup diário **fora da VPS**; teste de restauração mensal.
 - Ambiente de teste separado do de produção; atualização por um comando documentado.
 - Registro de erros e alerta de indisponibilidade.
